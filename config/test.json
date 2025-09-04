@@ -1,0 +1,5 @@
+{
+    "port": 0,
+    "db": "mongodb://localhost/chat-app-test",
+    "sessionSecret": "test_secret"
+}

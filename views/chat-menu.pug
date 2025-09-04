@@ -1,0 +1,389 @@
+doctype html
+html
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title Rooms
+    style.
+      :root{
+        --accent1:#ff8a00;
+        --accent2:#e52e71;
+      }
+      p.error, p.success { white-space: pre-line; margin-bottom:10px; padding:8px; border-radius:6px; }
+      p.error { color:#b00020; background:#fdecea; }
+      p.success { color:#155724; background:#d4edda; }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          linear-gradient(rgba(15,23,42,.45), rgba(15,23,42,.45)),
+          url('/images/sunset.jpg') center / cover no-repeat fixed;
+      }
+
+      .card {
+        width: min(720px, 94vw);
+        padding: 32px;
+        border-radius: 16px;
+
+        background-color: rgba(15,23,42,.75);
+
+        background-image:
+          linear-gradient(to bottom right, rgba(255,255,255,.18), rgba(255,255,255,.06));
+
+        border: 1px solid rgba(255,255,255,.55);
+        box-shadow: 0 10px 40px rgba(0,0,0,.35);
+        -webkit-backdrop-filter: blur(10px) saturate(140%);
+        backdrop-filter: blur(10px) saturate(140%);
+        color: #f8fafc;
+
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        min-width: 160px;
+        padding: 12px 16px;
+        font-size: 16px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 999px;
+        cursor: pointer;
+        color: #fff;
+        transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+        text-align: center;
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        box-shadow: 0 8px 28px rgba(229,46,113,.55);
+      }
+      .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 36px rgba(229,46,113,.65); }
+      .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+      .btn-danger {
+        background: linear-gradient(90deg, #ef4444, #b91c1c);
+        border-color: rgba(255,255,255,.25);
+        box-shadow: 0 8px 28px rgba(185,28,28,.55);
+      }
+      .btn-danger:hover { box-shadow: 0 12px 36px rgba(185,28,28,.65); }
+
+      .rooms-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 50vh;
+        overflow: auto;
+      }
+      .room-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.35);
+        border-radius: 12px;
+      }
+      .room-name {
+        font-weight: 700;
+        color: #fff;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .room-meta {
+        font-size: 12px;
+        color: #cbd5e1;
+        margin-top: 2px;
+      }
+      .empty { color: #e5e7eb; text-align: center; padding: 8px 0 0; }
+
+      .admin-badge {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 2px 6px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 6px;
+        background: rgba(255,255,255,.18);
+        color: #fde68a;
+        border: 1px solid rgba(255,255,255,.35);
+      }
+      .badge{
+        display:inline-block;
+        margin-left:8px;
+        padding:2px 8px;
+        font-size:12px;
+        font-weight:700;
+        border-radius:999px;
+        background: rgba(255,255,255,.12);
+        color:#fff;
+        border:1px solid rgba(255,255,255,.35);
+      }
+      .identity-bar{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        padding:10px 12px;
+        border-radius:12px;
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.35);
+        color:#f8fafc;
+      }
+      .identity-badge{
+        width:28px; height:28px; border-radius:999px;
+        display:flex; align-items:center; justify-content:center;
+        font-weight:700;
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        border: 1px solid rgba(255,255,255,.35);
+      }
+      .identity-text{ font-size:14px; color:#e5e7eb; }
+      .identity-name{ font-weight:700; color:#fff; }
+
+      .identity-actions{ margin-left:auto; display:flex; gap:8px; }
+
+      .btn-sm{ padding:8px 12px; font-size:14px; border-radius:999px; }
+
+
+  body
+    .card
+
+      if flash
+        p(class=flash.type)= flash.text
+
+      .identity-bar
+        .identity-badge
+          = (currentUsername && currentUsername[0]) ? currentUsername[0].toUpperCase() : '?'
+        span.identity-text
+          | You are connected as
+          span.identity-name(style="margin-left:6px") #{currentUsername || 'Guest'}
+        .identity-actions
+          //button.btn.btn-ghost.btn-sm(onclick="window.location.href='/logout'") Logout
+
+          button.btn.btn-danger.btn-sm(onclick="window.location.href='/logout'") Logout
+
+      .header-actions
+        button.btn(onclick="window.location.href='/create-room'") Create Room
+
+      if rooms && rooms.length
+        .rooms-list#roomsList
+          each room in rooms
+            - const count = (room.users && room.users.length) ? room.users.length : 0
+            .room-item(data-room-id=room._id)
+              .room-info
+                .room-name
+                  | #{room.name}
+                  span.badge(data-room-id=room._id) #{(room.users && room.users.length) ? room.users.length : 0}
+                  if String(room.admin.userId) === currentUserId
+                    span.admin-badge (admin)
+
+                .room-meta
+                  if room.lastMessageAt
+                    span.last-active(data-room-id=room._id data-time=room.lastMessageAt)
+                      | loading...
+                  else
+                    span.last-active(data-room-id=room._id) No messages yet
+
+              if String(room.admin.userId) === currentUserId
+                button.btn(onclick=`window.location.href='/rooms/${room._id}'`) Enter
+              else
+                button.btn(onclick=`window.location.href='/join-room/${room._id}'`) Join
+      else
+        p.empty No rooms available yet.
+      p.empty#roomsEmpty(style="display:none") No rooms available yet.
+
+
+      script(src="/socket.io/socket.io.js")
+      script.
+        (function(){
+          var socket = io();
+
+          socket.emit('menu-watch');
+
+          function setCount(roomId, count){
+            var el = document.querySelector('.badge[data-room-id="'+ roomId +'"]');
+            if (el) el.textContent = String(count);
+          }
+
+          socket.on('menu-snapshot', function(arr){
+            arr.forEach(function(x){ setCount(x.roomId, x.count); });
+          });
+
+          socket.on('room-active', function(p){
+            setCount(p.roomId, p.count);
+          });
+
+          socket.on('room-removed', function(p){
+            var list = document.getElementById('roomsList') || document.querySelector('.rooms-list');
+
+            var card = document.querySelector('.room-item[data-room-id="'+ p.roomId +'"]');
+            if (!card) {
+              var any = document.querySelector('[data-room-id="'+ p.roomId +'"]');
+              if (any) card = any.closest('.room-item');
+            }
+            if (card) card.remove();
+
+            if (list && !list.querySelector('.room-item')) {
+              var roomsEmpty = document.getElementById('roomsEmpty');
+              if (roomsEmpty) roomsEmpty.style.display = '';
+            }
+          });
+
+        })();
+
+      script.
+        (function(){
+          var socket = io();
+
+          function timeAgo(dateStr) {
+            var date = new Date(dateStr);
+            var seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (seconds < 60) return seconds + " seconds ago";
+            var minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return minutes + " minutes ago";
+            var hours = Math.floor(minutes / 60);
+            if (hours < 24) return hours + " hours ago";
+            var days = Math.floor(hours / 24);
+            return days + " days ago";
+          }
+
+          socket.emit('menu-watch');
+
+          document.querySelectorAll('.last-active[data-time]').forEach(function(el){
+            el.textContent = 'Last message - ' + timeAgo(el.dataset.time);
+          });
+
+          socket.on('room-last', function(p){
+            var el = document.querySelector('.last-active[data-room-id="'+ p.roomId +'"]');
+            if (!el) {
+              var card = document.querySelector('.room-item[data-room-id="'+ p.roomId +'"]');
+              el = card ? card.querySelector('.last-active') : null;
+            }
+            if (!el) return;
+
+            if (p.at) {
+              el.dataset.time = p.at;
+              el.textContent = 'Last message - ' + timeAgo(p.at);
+              if (p.text) el.title = p.text;
+            } else {
+              el.removeAttribute('data-time');
+              el.textContent = 'No messages yet';
+              el.title = '';
+            }
+          });
+        })();
+
+      script.
+        var CURRENT_USER_ID = !{JSON.stringify(currentUserId)};
+
+      script.
+        (function(){
+          function timeAgo(dateStr){
+            var d = new Date(dateStr);
+            var s = Math.floor((Date.now() - d.getTime())/1000);
+            if (s < 60) return s + " seconds ago";
+            var m = Math.floor(s/60); if (m < 60) return m + " minutes ago";
+            var h = Math.floor(m/60); if (h < 24) return h + " hours ago";
+            var days = Math.floor(h/24); return days + " days ago";
+          }
+
+          var socket = window.socket || (window.socket = io());
+          socket.emit('menu-watch');
+
+          function ensureRoomsList(){
+            var list = document.getElementById('roomsList') || document.querySelector('.rooms-list');
+            if (list) return list;
+
+            var empty = document.getElementById('roomsEmpty') || document.querySelector('.empty');
+            var container = empty ? empty.parentNode : document.querySelector('.card') || document.body;
+
+            list = document.createElement('div');
+            list.className = 'rooms-list';
+            list.id = 'roomsList';
+
+            if (empty) {
+              container.insertBefore(list, empty);
+              empty.style.display = 'none';
+            } else {
+              container.appendChild(list);
+            }
+            return list;
+          }
+
+          socket.on('room-created', function(p){
+            if (document.querySelector('.room-item[data-room-id="'+p.roomId+'"]')) return;
+
+            var list = ensureRoomsList();
+
+            var item = document.createElement('div');
+            item.className = 'room-item';
+            item.setAttribute('data-room-id', p.roomId);
+
+            var info = document.createElement('div');
+            info.className = 'room-info';
+
+            var name = document.createElement('div');
+            name.className = 'room-name';
+            name.appendChild(document.createTextNode(p.name + ' '));
+
+            var badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.setAttribute('data-room-id', p.roomId);
+            badge.textContent = String(p.count || 0);
+            name.appendChild(badge);
+
+            if (String(p.adminUserId) === String(CURRENT_USER_ID)) {
+              var adm = document.createElement('span');
+              adm.className = 'admin-badge';
+              adm.textContent = '(admin)';
+              name.appendChild(adm);
+            }
+
+            var meta = document.createElement('div');
+            meta.className = 'room-meta';
+            var last = document.createElement('span');
+            last.className = 'last-active';
+            last.setAttribute('data-room-id', p.roomId);
+            if (p.lastMessageAt) {
+              last.dataset.time = p.lastMessageAt;
+              last.textContent = 'Last message - ' + timeAgo(p.lastMessageAt);
+            } else {
+              last.textContent = 'No messages yet';
+            }
+            meta.appendChild(last);
+
+            info.appendChild(name);
+            info.appendChild(meta);
+            item.appendChild(info);
+
+            var btn = document.createElement('button');
+            btn.className = 'btn';
+            if (String(p.adminUserId) === String(CURRENT_USER_ID)) {
+              btn.textContent = 'Enter';
+              btn.onclick = function(){ window.location.href = '/rooms/' + p.roomId; };
+            } else {
+              btn.textContent = 'Join';
+              btn.onclick = function(){ window.location.href = '/join-room/' + p.roomId; };
+            }
+            item.appendChild(btn);
+
+            if (list) {
+              list.insertBefore(item, list.firstChild || null);
+            }
+            var empty = document.getElementById('roomsEmpty');
+            if (empty) empty.style.display = 'none';
+            var sibEmpties = (list.parentNode || document).querySelectorAll('.empty');
+            sibEmpties.forEach(function(e){ e.style.display = 'none'; });
+          });
+        })();

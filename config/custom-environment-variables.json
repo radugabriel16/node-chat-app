@@ -1,0 +1,5 @@
+{
+    "sessionSecret": "APP_SESSION_SECRET",
+    "db": "MONGO_URI",
+    "port": "PORT"
+}

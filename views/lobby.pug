@@ -1,0 +1,438 @@
+doctype html
+html
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title= roomName ? ('Lobby – ' + roomName) : 'Lobby'
+    style.
+      :root{
+        --accent1:#ff8a00;
+        --accent2:#e52e71;
+
+        --me-bg1: rgba(253,186,116,.28);
+        --me-bg2: rgba(253,186,116,.16);
+        --me-border: rgba(253,186,116,.42);
+
+        --other-bg1: rgba(255,255,255,.10);
+        --other-bg2: rgba(255,255,255,.06);
+        --other-border: rgba(255,255,255,.28);
+        --other-text: #e8edf4;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background:
+          linear-gradient(rgba(15,23,42,.45), rgba(15,23,42,.45)),
+          url('/images/sunset.jpg') center / cover no-repeat fixed;
+        color:#f8fafc;
+      }
+
+      .card {
+        width: min(820px, 96vw);
+        border-radius: 16px;
+        padding: 24px;
+        background-color: rgba(15,23,42,.75);
+        background-image:
+          linear-gradient(to bottom right, rgba(255,255,255,.18), rgba(255,255,255,.06));
+        border: 1px solid rgba(255,255,255,.55);
+        box-shadow: 0 8px 32px rgba(0,0,0,.35);
+        -webkit-backdrop-filter: blur(10px) saturate(140%);
+        backdrop-filter: blur(10px) saturate(140%);
+        display: grid;
+        gap: 16px;
+      }
+
+      h1 { margin: 0; color:#fff; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
+      .muted { color: #cbd5e1; }
+      ul { margin: 8px 0 0 18px; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+      .chat {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 16px;
+      }
+
+      .panel {
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.35);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .panel h2 { margin: 0 0 8px 0; font-size: 16px; color:#fff; }
+
+      .users { max-height: 340px; overflow: auto; }
+
+      .messages {
+        display: flex;
+        flex-direction: column;
+        height: 420px;
+        border: 1px solid rgba(255,255,255,.35);
+        border-radius: 12px;
+        overflow: hidden;
+        background: rgba(255,255,255,.06);
+      }
+      .messages-scroll { flex: 1; overflow: auto; padding: 12px; }
+
+      .msg{
+        border-radius:12px;
+        padding:10px 12px;
+        margin-bottom:10px;
+        backdrop-filter: blur(2px);
+      }
+      .msg--me{
+        background: linear-gradient(135deg, var(--me-bg1), var(--me-bg2));
+        border:1px solid var(--me-border);
+        color:#fff;
+      }
+      .msg--other{
+        background: linear-gradient(135deg, var(--other-bg1), var(--other-bg2));
+        border:1px solid var(--other-border);
+        color: var(--other-text);
+      }
+
+      .msg-header{ display:flex; gap:8px; align-items:baseline; margin-bottom:6px; }
+      .msg-username{ font-weight:700; }
+      .msg--me .msg-username{ color:#fff; }
+      .msg--other .msg-username{ color:#fff; }
+
+      .msg-time{ font-size:12px; }
+      .msg--me .msg-time{ color: rgba(255,255,255,.9); }
+      .msg--other .msg-time{ color: #cbd5e1; }
+
+      .msg-text{ white-space:pre-wrap; word-break:break-word; }
+      .msg--me .msg-text{ color:#fff; }
+      .msg--other .msg-text{ color: var(--other-text); }
+
+      .delete-btn, .edit-btn{
+        background:none; border:none; cursor:pointer; font-size:14px;
+        display:inline-flex; align-items:center; gap:2px;
+        filter: drop-shadow(0 1px 0 rgba(0,0,0,.15));
+      }
+      .delete-btn{ color:#b91c1c; }
+      .edit-btn{ color:#2563eb; }
+      .msg--me .delete-btn, .msg--me .edit-btn{ color: rgba(255,255,255,.95); }
+      .delete-btn .delete-text, .edit-btn .edit-text{ font-size:12px; font-weight:600; color: currentColor; }
+
+      .composer {
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid rgba(255,255,255,.25);
+        padding: 10px;
+        background: rgba(255,255,255,.10);
+      }
+      .composer input[type="text"] {
+        flex: 1;
+        border: 1px solid rgba(255,255,255,.35);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 15px;
+        background: rgba(255,255,255,.12);
+        color:#fff;
+        outline: none;
+      }
+      .composer input[type="text"]::placeholder { color: rgba(255,255,255,.7); }
+      .composer input[type="text"]:focus {
+        border-color:#fff; box-shadow: 0 0 0 3px rgba(255,255,255,.15);
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.35);
+        background: transparent;
+        cursor: pointer;
+        font-weight: 700;
+        color:#fff;
+        transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+      }
+      .btn:disabled { opacity:.6; cursor:not-allowed; }
+
+      .btn-primary{
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        border-color: rgba(255,255,255,.25);
+        box-shadow: 0 8px 28px rgba(229,46,113,.55);
+      }
+      .btn-primary:hover{ transform: translateY(-1px); box-shadow: 0 12px 36px rgba(229,46,113,.65); }
+
+      .btn-danger{
+        background: linear-gradient(90deg, #ef4444, #b91c1c);
+        border-color: rgba(255,255,255,.25);
+        box-shadow: 0 8px 28px rgba(185,28,28,.55);
+        color:#fff;
+      }
+      .btn-danger:hover{ transform: translateY(-1px); box-shadow: 0 12px 36px rgba(185,28,28,.65); }
+
+      .btn-ghost{
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.45);
+        color:#fff;
+      }
+      .btn-ghost:hover{ transform: translateY(-1px); }
+
+  body
+    .card
+      if flash
+        p(style="padding:8px;border:1px solid rgba(255,255,255,.35);border-radius:6px;margin:0;background:rgba(255,255,255,.10);color:#fff")= flash.text
+
+      h1 Room: #{roomName || 'Waiting Room'}
+      p.muted
+        | You are:
+        strong(style="margin-left:6px;color:#fff") #{username}
+
+      .chat
+        .panel
+          h2
+            | Active Users (
+            span#activeCount #{(users && users.length) ? users.length : 0}
+            | )
+          if users && users.length
+            ul.users#usersList
+              each u in users
+                li #{u.username}
+          else
+            p.muted#noUsers No users yet.
+
+          hr
+          .row
+            if isAdmin
+              form(action=`/rooms/${roomId}/delete` method="GET")
+                button.btn.btn-danger(type="submit") Delete room
+
+            form(action=`/leave-room/${roomId}` method="POST")
+              input(type="hidden" name="roomId" value=roomId)
+              button.btn.btn-ghost(type="submit") Leave room
+
+        .panel
+          h2 Messages: (#[span#msgCount= (messages && messages.length) ? messages.length : 0])
+          .messages
+            .messages-scroll#messagesScroll
+              if messages && messages.length
+                each m in messages
+                  - const me = (m.username === username)
+                  .msg(data-id=m._id class= me ? 'msg--me' : 'msg--other')
+                    .msg-header
+                      .msg-username
+                        if me
+                          | You
+                        else
+                          | #{m.username}
+                      if m.createdAt
+                        .msg-time #{new Date(m.createdAt).toLocaleString()}
+                          if m.editedAt
+                            span.msg-edited(style="margin-left:6px; font-size:11px; opacity:.8") (edited)
+
+                      if me
+                        form(action=`/message/${m._id}/delete` method="GET" style="display:inline;margin-left:8px")
+                          button(type="submit" class="delete-btn" title="Delete message")
+                            | 🗑️
+                            span.delete-text delete
+
+                        form(action=`/message/${m._id}/edit` method="GET" style="display:inline;margin-left:4px")
+                          button(type="submit" class="edit-btn" title="Edit message")
+                            | ✏️
+                            span.edit-text edit
+
+                    .msg-text= m.text
+              else
+                p.muted#noMessages No messages yet.
+
+            div#bottom
+
+            form.composer(action=`/rooms/${roomId}` method="POST")
+              input(type="text" name="messageText" placeholder="Type a message…" autocomplete="off" required)
+              button.btn.btn-primary(type="submit") Send
+
+    script.
+      (function(){
+        var el = document.getElementById('messagesScroll');
+        if (el) { el.scrollTop = el.scrollHeight; }
+      })();
+
+    script(src="/socket.io/socket.io.js")
+    script.
+      (function(){
+        var roomId   = !{JSON.stringify(roomId)};
+        var roomName = !{JSON.stringify(roomName)};
+        var meName   = !{JSON.stringify(username)};
+        var sc = document.getElementById('messagesScroll');
+
+        function removeEmpty(){
+          var el = document.getElementById('noMessages');
+          if (el) el.remove();
+        }
+        function incCount(){
+          var c = document.getElementById('msgCount');
+          if (c) c.textContent = String((+c.textContent || 0) + 1);
+        }
+
+        var socket = io();
+        socket.on('connect', function () {
+          socket.emit('join-room', { roomId: roomId, roomName: roomName, username: meName });
+        });
+
+        socket.on('room-users', function(list){
+          var countEl = document.getElementById('activeCount');
+          var ul = document.getElementById('usersList');
+          var empty = document.getElementById('noUsers');
+
+          if (countEl) countEl.textContent = list.length;
+
+          if (ul) {
+            ul.innerHTML = '';
+            list.forEach(function(name){
+              var li = document.createElement('li');
+              li.textContent = name;
+              ul.appendChild(li);
+            });
+          }
+          if (empty) empty.style.display = list.length ? 'none' : '';
+        });
+
+        socket.on('new-message', function(m){
+          if (sc.querySelector('.msg[data-id="'+m._id+'"]')) return;
+
+          removeEmpty();
+          incCount();
+
+          var me  = (m.username === meName);
+
+          var box = document.createElement('div');
+          box.className = 'msg ' + (me ? 'msg--me' : 'msg--other');
+          box.setAttribute('data-id', m._id);
+
+          var header = document.createElement('div');
+          header.className = 'msg-header';
+
+          var u = document.createElement('div');
+          u.className = 'msg-username';
+          u.textContent = me ? 'You' : m.username;
+
+          var t = document.createElement('div');
+          t.className = 'msg-time';
+          t.textContent = new Date(m.createdAt).toLocaleString();
+
+          header.appendChild(u);
+          header.appendChild(t);
+
+          if (me) {
+            var delForm = document.createElement('form');
+            delForm.action = '/message/' + m._id + '/delete';
+            delForm.method = 'GET';
+            delForm.style.cssText = 'display:inline;margin-left:8px';
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'submit';
+            delBtn.className = 'delete-btn';
+            delBtn.title = 'Delete message';
+            delBtn.innerHTML = '🗑️ <span class="delete-text">delete</span>';
+
+            delForm.appendChild(delBtn);
+            header.appendChild(delForm);
+
+            var editForm = document.createElement('form');
+            editForm.action = '/message/' + m._id + '/edit';
+            editForm.method = 'GET';
+            editForm.style.cssText = 'display:inline;margin-left:4px';
+
+            var editBtn = document.createElement('button');
+            editBtn.type = 'submit';
+            editBtn.className = 'edit-btn';
+            editBtn.title = 'Edit message';
+            editBtn.innerHTML = '✏️ <span class="edit-text">edit</span>';
+
+            editForm.appendChild(editBtn);
+            header.appendChild(editForm);
+          }
+
+          var text = document.createElement('div');
+          text.className = 'msg-text';
+          text.textContent = m.text;
+
+          box.appendChild(header);
+          box.appendChild(text);
+
+          sc.appendChild(box);
+          sc.scrollTop = sc.scrollHeight;
+        });
+
+        socket.on('delete-message', function(payload){
+          var el = document.querySelector('.msg[data-id="'+payload._id+'"]');
+          if (el) el.remove();
+
+          var c = document.getElementById('msgCount');
+          if (c) {
+            var n = Math.max(0, (+c.textContent || 0) - 1);
+            c.textContent = String(n);
+            if (n === 0) {
+              if (sc && !document.getElementById('noMessages')) {
+                var emptyP = document.createElement('p');
+                emptyP.id = 'noMessages';
+                emptyP.className = 'muted';
+                emptyP.textContent = 'No messages yet.';
+                sc.appendChild(emptyP);
+              }
+            }
+          }
+        });
+
+        socket.on('edit-message', function(p){
+          var root = document.querySelector('.msg[data-id="'+p._id+'"]');
+          if (!root) return;
+
+          var text = root.querySelector('.msg-text');
+          if (text) text.textContent = p.text;
+
+          var timeEl = root.querySelector('.msg-time');
+          if (timeEl) {
+            timeEl.querySelectorAll('.msg-edited').forEach(function(n, i){
+              if (i > 0) n.remove();
+            });
+            if (!timeEl.querySelector('.msg-edited')) {
+              var tag = document.createElement('span');
+              tag.className = 'msg-edited';
+              tag.style.cssText = 'margin-left:6px; font-size:11px; opacity:.8';
+              tag.textContent = ' (edited)';
+              timeEl.appendChild(tag);
+            }
+          }
+        });
+
+        socket.on('room-deleted', function(){
+          window.location.href = '/chat-menu';
+        });
+
+      })();
+
+    script.
+      (function(){
+        function ready(fn){ document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn); }
+        ready(function(){
+          var form = document.querySelector('form.composer');
+          if(!form) return;
+
+          form.addEventListener('submit', async function(ev){
+            ev.preventDefault();
+            var payload = new URLSearchParams(new FormData(form));
+
+            try {
+              await fetch(form.action, {
+                method: 'POST',
+                body: payload,
+                headers: {
+                  'Content-Type': 'application/x-www-form-urlencoded',
+                  'X-Requested-With': 'fetch'
+                }
+              });
+              form.reset();
+            } catch(e){ console.error(e); }
+          });
+        });
+      })();

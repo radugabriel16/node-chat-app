@@ -1,0 +1,105 @@
+doctype html
+html
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title Edit Message
+    style.
+      :root{
+        --accent1:#ff8a00;
+        --accent2:#e52e71;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          linear-gradient(rgba(15,23,42,.45), rgba(15,23,42,.45)),
+          url('/images/sunset.jpg') center / cover no-repeat fixed;
+        color:#f8fafc;
+      }
+
+      .card {
+        width: min(520px, 92vw);
+        padding: 24px;
+        border-radius: 16px;
+
+        background-color: rgba(15,23,42,.75);
+        background-image:
+          linear-gradient(to bottom right, rgba(255,255,255,.18), rgba(255,255,255,.06));
+
+        border: 1px solid rgba(255,255,255,.55);
+        box-shadow: 0 10px 40px rgba(0,0,0,.35);
+        -webkit-backdrop-filter: blur(10px) saturate(140%);
+        backdrop-filter: blur(10px) saturate(140%);
+
+        display: grid;
+        gap: 16px;
+      }
+
+      h1 { margin: 0; font-size: 20px; color:#fff; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
+
+      .input-group { display: grid; gap: 6px; }
+      label { font-weight: 700; color:#e5e7eb; }
+
+      input[type="text"] {
+        width: 100%;
+        border: 1px solid rgba(255,255,255,.35);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 15px;
+        background: rgba(255,255,255,.12);
+        color:#fff;
+        outline: none;
+      }
+      input[type="text"]::placeholder { color: rgba(255,255,255,.7); }
+      input[type="text"]:focus {
+        border-color:#fff;
+        box-shadow: 0 0 0 3px rgba(255,255,255,.15);
+      }
+
+      .row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .btn {
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.35);
+        cursor: pointer;
+        font-weight: 700;
+        color: #fff;
+        transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-ghost {
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.55);
+      }
+      .btn-ghost:hover { transform: translateY(-1px); }
+
+      .btn-primary {
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        border-color: rgba(255,255,255,.25);
+        box-shadow: 0 8px 28px rgba(229,46,113,.55);
+      }
+      .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 36px rgba(229,46,113,.65); }
+
+  body
+    .card
+      h1 Edit your message
+      form(action=`/message/${message._id}/edit` method="POST")
+        .input-group
+          label(for="text") Message
+          input#text(type="text" name="messageText" required value=message.text)
+        .row
+          a.btn.btn-ghost(href=`/rooms/${roomId}`) Cancel
+          button.btn.btn-primary(type="submit") Save
