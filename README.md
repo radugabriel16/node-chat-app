@@ -22,7 +22,7 @@ and tests (Jest + Supertest).
 - Send / Edit / Delete messages
 - Live updates (messages, users online, room counters, last message)
 - Flash messages
-- Basic tests for authentification/creating-rooms
+- Basic tests for authentication/creating-rooms
 
 ## Quickstart (local)
 ```bash
@@ -31,3 +31,4 @@ npm i
 npm run dev            # or npm start
 
 # App: http://localhost:3000 -> or your personal choice for PORT
+
